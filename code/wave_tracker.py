@@ -46,6 +46,7 @@ NYSE_HOLIDAYS = pd.to_datetime([
     "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25",
 ])
 NYSE_DAY = pd.offsets.CustomBusinessDay(holidays=NYSE_HOLIDAYS)
+NYSE_EARLY_CLOSE = {pd.Timestamp(d) for d in ("2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24")}  # 13:00 closes
 DOWN_LEGS = {"A", "C"}  # this is a correction of an advance: A and C fall, B rises
 LETTERS = "abcdefghij"
 
@@ -110,7 +111,7 @@ def overnight_estimate(s: pd.Series, info: dict, proxy: str, now: pd.Timestamp |
     if info["provisional"]:  # a bar for today before the open is a placeholder, not a close
         s = s.iloc[:-1]
     close_day = s.index[-1]
-    close_at = close_day + pd.Timedelta(hours=16)
+    close_at = close_day + pd.Timedelta(hours=13 if close_day in NYSE_EARLY_CLOSE else 16)
     settled_info = {"provisional": False, "price": round(float(s.iloc[-1]), 2), "price_time": close_at.strftime("%Y-%m-%d %H:%M"),
                     "tz": ny, "label": "收盘", "source": info.get("source", "QQQ")}
     try:
@@ -121,7 +122,7 @@ def overnight_estimate(s: pd.Series, info: dict, proxy: str, now: pd.Timestamp |
     near = bars[(bars.index < close_at) & (bars.index >= close_at - pd.Timedelta(minutes=30))]
     if near.empty or fut_t <= close_at + pd.Timedelta(minutes=1):
         return s, settled_info  # no future price at the close, or nothing traded since
-    ref = float(near.iloc[-1])  # the bar that ends at 16:00
+    ref = float(near.iloc[-1])  # the bar that ends at the close
     est = float(s.iloc[-1]) * fut / ref
     s = pd.concat([s, pd.Series([est], index=[close_day + NYSE_DAY])])
     return s, {"provisional": True, "price": round(est, 2), "price_time": fut_t.strftime("%Y-%m-%d %H:%M"), "tz": ny,
