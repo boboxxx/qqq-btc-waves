@@ -9,8 +9,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-11-30",
-   658.15
+   "2026-12-01",
+   670.01
   ],
   "top": [
    "2026-10-06",
@@ -29,7 +29,7 @@
    "date": "2026-11-20",
    "price": 608.45,
    "move": -0.199,
-   "elapsed": 38,
+   "elapsed": 39,
    "elapsed_to_ext": 33,
    "unit": "个交易日"
   },
@@ -106,84 +106,84 @@
     "ABC=2浪"
    ]
   ],
-  "from_top": -0.1336,
+  "from_top": -0.118,
   "levels": [
    {
     "price": 759.66,
     "label": "5 浪顶，向上失效线",
     "kind": "static",
     "side": "below",
-    "dist": 0.1542
+    "dist": 0.1338
    },
    {
     "price": 690.38,
     "label": "确认线：A 浪内最后一个反弹高点（2026-11-11）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.049
+    "dist": 0.0304
    },
    {
     "price": 676.49,
     "label": "11-19 盘中高点，A 浪结束的第一个信号",
     "kind": "static",
     "side": "below",
-    "dist": 0.0279
+    "dist": 0.0097
    },
    {
     "price": 635.77,
     "label": "看涨备选的失效线",
     "kind": "static",
     "side": "above",
-    "dist": -0.034
+    "dist": -0.0511
    },
    {
     "price": 577.77,
     "label": "c 段 = a 段",
     "kind": "target",
     "side": "above",
-    "dist": -0.1221
+    "dist": -0.1377
    },
    {
     "price": 568.83,
     "label": "整段涨幅 38.2% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.1357
+    "dist": -0.151
    },
    {
     "price": 558.28,
     "label": "5 浪内部 (ii) 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.1517
+    "dist": -0.1668
    },
    {
     "price": 509.88,
     "label": "整段涨幅 50% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.2253
+    "dist": -0.239
    },
    {
     "price": 508.18,
     "label": "c 段 = 1.618 × a 段",
     "kind": "target",
     "side": "above",
-    "dist": -0.2279
+    "dist": -0.2415
    },
    {
     "price": 450.93,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.3149
+    "dist": -0.327
    },
    {
     "price": 416.06,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.3678
+    "dist": -0.379
    }
   ],
   "config_sig": "[[\"2026-10-06\", \"5\"]]|0"
@@ -208,8 +208,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-11-29",
-   59959.48
+   "2026-11-30",
+   59535.66
   ],
   "top": [
    "2025-10-06",
@@ -228,7 +228,7 @@
    "date": "2026-11-20",
    "price": 58798.98,
    "move": -0.3211,
-   "elapsed": 69,
+   "elapsed": 70,
    "elapsed_to_ext": 60,
    "unit": "天"
   },
@@ -272,77 +272,77 @@
     "C=A"
    ]
   ],
-  "from_top": -0.5194,
+  "from_top": -0.5228,
   "levels": [
    {
     "price": 124752.53,
     "label": "5 浪顶",
     "kind": "static",
     "side": "below",
-    "dist": 1.0806
+    "dist": 1.0954
    },
    {
     "price": 86602.91,
     "label": "确认线：B 浪顶，即C 浪起点（2026-09-21）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.4444
+    "dist": 0.4546
    },
    {
     "price": 73083.5,
     "label": "前一个 4 浪区间上沿（3 浪顶）",
     "kind": "static",
     "side": "below",
-    "dist": 0.2189
+    "dist": 0.2276
    },
    {
     "price": 65854.86,
     "label": "初步信号：从极值反弹 12%",
     "kind": "turn",
     "side": "below",
-    "dist": 0.0983
+    "dist": 0.1061
    },
    {
     "price": 58558.86,
     "label": "A 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.0234
+    "dist": -0.0164
    },
    {
     "price": 58204.89,
     "label": "C = 0.618 × A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.0293
+    "dist": -0.0224
    },
    {
     "price": 57412.01,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.0425
+    "dist": -0.0357
    },
    {
     "price": 53948.75,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.1002
+    "dist": -0.0938
    },
    {
     "price": 45695.0,
     "label": "C=0.618A（按点数）",
     "kind": "static",
     "side": "above",
-    "dist": -0.2379
+    "dist": -0.2325
    },
    {
     "price": 40651.42,
     "label": "C = A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.322
+    "dist": -0.3172
    }
   ],
   "config_sig": "[[\"2025-10-06\", \"5\"], [\"2026-06-30\", \"A\"], [\"2026-09-21\", \"B\"]]|2"
