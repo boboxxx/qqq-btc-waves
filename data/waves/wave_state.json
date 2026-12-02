@@ -208,8 +208,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-11-30",
-   59535.66
+   "2026-12-01",
+   59621.58
   ],
   "top": [
    "2025-10-06",
@@ -228,7 +228,7 @@
    "date": "2026-11-20",
    "price": 58798.98,
    "move": -0.3211,
-   "elapsed": 70,
+   "elapsed": 71,
    "elapsed_to_ext": 60,
    "unit": "天"
   },
@@ -272,77 +272,77 @@
     "C=A"
    ]
   ],
-  "from_top": -0.5228,
+  "from_top": -0.5221,
   "levels": [
    {
     "price": 124752.53,
     "label": "5 浪顶",
     "kind": "static",
     "side": "below",
-    "dist": 1.0954
+    "dist": 1.0924
    },
    {
     "price": 86602.91,
     "label": "确认线：B 浪顶，即C 浪起点（2026-09-21）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.4546
+    "dist": 0.4525
    },
    {
     "price": 73083.5,
     "label": "前一个 4 浪区间上沿（3 浪顶）",
     "kind": "static",
     "side": "below",
-    "dist": 0.2276
+    "dist": 0.2258
    },
    {
     "price": 65854.86,
     "label": "初步信号：从极值反弹 12%",
     "kind": "turn",
     "side": "below",
-    "dist": 0.1061
+    "dist": 0.1045
    },
    {
     "price": 58558.86,
     "label": "A 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.0164
+    "dist": -0.0178
    },
    {
     "price": 58204.89,
     "label": "C = 0.618 × A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.0224
+    "dist": -0.0238
    },
    {
     "price": 57412.01,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.0357
+    "dist": -0.0371
    },
    {
     "price": 53948.75,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.0938
+    "dist": -0.0951
    },
    {
     "price": 45695.0,
     "label": "C=0.618A（按点数）",
     "kind": "static",
     "side": "above",
-    "dist": -0.2325
+    "dist": -0.2336
    },
    {
     "price": 40651.42,
     "label": "C = A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.3172
+    "dist": -0.3182
    }
   ],
   "config_sig": "[[\"2025-10-06\", \"5\"], [\"2026-06-30\", \"A\"], [\"2026-09-21\", \"B\"]]|2"
