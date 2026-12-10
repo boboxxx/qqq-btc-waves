@@ -208,8 +208,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-12-08",
-   47297.52
+   "2026-12-09",
+   50420.13
   ],
   "top": [
    "2025-10-06",
@@ -217,8 +217,8 @@
   ],
   "leg": "C",
   "down": true,
-  "state": "running",
-  "summary": "C 浪进行中。目前最低收盘 43,018.34（2026-12-05），比起点下跌 50.3%。确认信号：收盘站上 86,602.91（B 浪顶，即C 浪起点，2026-09-21）。",
+  "state": "turned",
+  "summary": "C 浪可能已经结束：从 43,018.34（2026-12-05）反弹超过 12%，等待确认。确认信号：收盘站上 86,602.91（B 浪顶，即C 浪起点，2026-09-21）。",
   "start": {
    "date": "2026-09-21",
    "label": "B",
@@ -228,14 +228,14 @@
    "date": "2026-12-05",
    "price": 43018.34,
    "move": -0.5033,
-   "elapsed": 78,
+   "elapsed": 79,
    "elapsed_to_ext": 75,
    "unit": "天"
   },
   "sub": [],
   "cur_sub": null,
   "turn_level": 48180.54,
-  "turned": false,
+  "turned": true,
   "confirm_level": 86602.91,
   "confirm_text": "收盘站上 86,602.91（B 浪顶，即C 浪起点，2026-09-21）",
   "confirm_what": "B 浪顶，即C 浪起点",
@@ -272,77 +272,70 @@
     "C=A"
    ]
   ],
-  "from_top": -0.6209,
+  "from_top": -0.5958,
   "levels": [
    {
     "price": 124752.53,
     "label": "5 浪顶",
     "kind": "static",
     "side": "below",
-    "dist": 1.6376
+    "dist": 1.4743
    },
    {
     "price": 86602.91,
     "label": "确认线：B 浪顶，即C 浪起点（2026-09-21）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.831
+    "dist": 0.7176
    },
    {
     "price": 73083.5,
     "label": "前一个 4 浪区间上沿（3 浪顶）",
     "kind": "static",
     "side": "below",
-    "dist": 0.5452
+    "dist": 0.4495
    },
    {
     "price": 58558.86,
     "label": "A 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.2381
+    "dist": 0.1614
    },
    {
     "price": 58204.89,
     "label": "C = 0.618 × A（按幅度）",
     "kind": "target",
     "side": "below",
-    "dist": 0.2306
+    "dist": 0.1544
    },
    {
     "price": 57412.01,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "below",
-    "dist": 0.2138
+    "dist": 0.1387
    },
    {
     "price": 53948.75,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.1406
-   },
-   {
-    "price": 48180.54,
-    "label": "初步信号：从极值反弹 12%",
-    "kind": "turn",
-    "side": "below",
-    "dist": 0.0187
+    "dist": 0.07
    },
    {
     "price": 45695.0,
     "label": "C=0.618A（按点数）",
     "kind": "static",
     "side": "above",
-    "dist": -0.0339
+    "dist": -0.0937
    },
    {
     "price": 40651.42,
     "label": "C = A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.1405
+    "dist": -0.1937
    }
   ],
   "config_sig": "[[\"2025-10-06\", \"5\"], [\"2026-06-30\", \"A\"], [\"2026-09-21\", \"B\"]]|2"
