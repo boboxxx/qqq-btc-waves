@@ -9,8 +9,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-12-09",
-   653.69
+   "2026-12-10",
+   632.6
   ],
   "top": [
    "2026-10-06",
@@ -29,7 +29,7 @@
    "date": "2026-11-20",
    "price": 608.45,
    "move": -0.199,
-   "elapsed": 45,
+   "elapsed": 46,
    "elapsed_to_ext": 33,
    "unit": "个交易日"
   },
@@ -106,84 +106,84 @@
     "ABC=2浪"
    ]
   ],
-  "from_top": -0.1395,
+  "from_top": -0.1673,
   "levels": [
    {
     "price": 759.66,
     "label": "5 浪顶，向上失效线",
     "kind": "static",
     "side": "below",
-    "dist": 0.1621
+    "dist": 0.2009
    },
    {
     "price": 690.38,
     "label": "确认线：A 浪内最后一个反弹高点（2026-11-11）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.0561
+    "dist": 0.0913
    },
    {
     "price": 676.49,
     "label": "11-19 盘中高点，A 浪结束的第一个信号",
     "kind": "static",
     "side": "below",
-    "dist": 0.0349
+    "dist": 0.0694
    },
    {
     "price": 635.77,
     "label": "看涨备选的失效线",
     "kind": "static",
-    "side": "above",
-    "dist": -0.0274
+    "side": "below",
+    "dist": 0.005
    },
    {
     "price": 577.77,
     "label": "c 段 = a 段",
     "kind": "target",
     "side": "above",
-    "dist": -0.1161
+    "dist": -0.0867
    },
    {
     "price": 568.83,
     "label": "整段涨幅 38.2% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.1298
+    "dist": -0.1008
    },
    {
     "price": 558.28,
     "label": "5 浪内部 (ii) 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.146
+    "dist": -0.1175
    },
    {
     "price": 509.88,
     "label": "整段涨幅 50% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.22
+    "dist": -0.194
    },
    {
     "price": 508.18,
     "label": "c 段 = 1.618 × a 段",
     "kind": "target",
     "side": "above",
-    "dist": -0.2226
+    "dist": -0.1967
    },
    {
     "price": 450.93,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.3102
+    "dist": -0.2872
    },
    {
     "price": 416.06,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.3635
+    "dist": -0.3423
    }
   ],
   "config_sig": "[[\"2026-10-06\", \"5\"]]|0"
@@ -208,8 +208,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-12-09",
-   50420.13
+   "2026-12-10",
+   46876.63
   ],
   "top": [
    "2025-10-06",
@@ -228,7 +228,7 @@
    "date": "2026-12-05",
    "price": 43018.34,
    "move": -0.5033,
-   "elapsed": 79,
+   "elapsed": 80,
    "elapsed_to_ext": 75,
    "unit": "天"
   },
@@ -272,70 +272,70 @@
     "C=A"
    ]
   ],
-  "from_top": -0.5958,
+  "from_top": -0.6242,
   "levels": [
    {
     "price": 124752.53,
     "label": "5 浪顶",
     "kind": "static",
     "side": "below",
-    "dist": 1.4743
+    "dist": 1.6613
    },
    {
     "price": 86602.91,
     "label": "确认线：B 浪顶，即C 浪起点（2026-09-21）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.7176
+    "dist": 0.8475
    },
    {
     "price": 73083.5,
     "label": "前一个 4 浪区间上沿（3 浪顶）",
     "kind": "static",
     "side": "below",
-    "dist": 0.4495
+    "dist": 0.5591
    },
    {
     "price": 58558.86,
     "label": "A 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.1614
+    "dist": 0.2492
    },
    {
     "price": 58204.89,
     "label": "C = 0.618 × A（按幅度）",
     "kind": "target",
     "side": "below",
-    "dist": 0.1544
+    "dist": 0.2417
    },
    {
     "price": 57412.01,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "below",
-    "dist": 0.1387
+    "dist": 0.2247
    },
    {
     "price": 53948.75,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.07
+    "dist": 0.1509
    },
    {
     "price": 45695.0,
     "label": "C=0.618A（按点数）",
     "kind": "static",
     "side": "above",
-    "dist": -0.0937
+    "dist": -0.0252
    },
    {
     "price": 40651.42,
     "label": "C = A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.1937
+    "dist": -0.1328
    }
   ],
   "config_sig": "[[\"2025-10-06\", \"5\"], [\"2026-06-30\", \"A\"], [\"2026-09-21\", \"B\"]]|2"
