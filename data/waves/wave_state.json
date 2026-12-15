@@ -9,8 +9,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-12-11",
-   640.57
+   "2026-12-14",
+   631.8
   ],
   "top": [
    "2026-10-06",
@@ -29,7 +29,7 @@
    "date": "2026-11-20",
    "price": 608.45,
    "move": -0.199,
-   "elapsed": 47,
+   "elapsed": 48,
    "elapsed_to_ext": 33,
    "unit": "个交易日"
   },
@@ -106,84 +106,84 @@
     "ABC=2浪"
    ]
   ],
-  "from_top": -0.1568,
+  "from_top": -0.1683,
   "levels": [
    {
     "price": 759.66,
     "label": "5 浪顶，向上失效线",
     "kind": "static",
     "side": "below",
-    "dist": 0.1859
+    "dist": 0.2024
    },
    {
     "price": 690.38,
     "label": "确认线：A 浪内最后一个反弹高点（2026-11-11）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.0778
+    "dist": 0.0927
    },
    {
     "price": 676.49,
     "label": "11-19 盘中高点，A 浪结束的第一个信号",
     "kind": "static",
     "side": "below",
-    "dist": 0.0561
+    "dist": 0.0707
    },
    {
     "price": 635.77,
     "label": "看涨备选的失效线",
     "kind": "static",
-    "side": "above",
-    "dist": -0.0075
+    "side": "below",
+    "dist": 0.0063
    },
    {
     "price": 577.77,
     "label": "c 段 = a 段",
     "kind": "target",
     "side": "above",
-    "dist": -0.098
+    "dist": -0.0855
    },
    {
     "price": 568.83,
     "label": "整段涨幅 38.2% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.112
+    "dist": -0.0997
    },
    {
     "price": 558.28,
     "label": "5 浪内部 (ii) 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.1285
+    "dist": -0.1164
    },
    {
     "price": 509.88,
     "label": "整段涨幅 50% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.204
+    "dist": -0.193
    },
    {
     "price": 508.18,
     "label": "c 段 = 1.618 × a 段",
     "kind": "target",
     "side": "above",
-    "dist": -0.2067
+    "dist": -0.1957
    },
    {
     "price": 450.93,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "above",
-    "dist": -0.296
+    "dist": -0.2863
    },
    {
     "price": 416.06,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "above",
-    "dist": -0.3505
+    "dist": -0.3415
    }
   ],
   "config_sig": "[[\"2026-10-06\", \"5\"]]|0"
@@ -208,8 +208,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-12-13",
-   47585.77
+   "2026-12-14",
+   45696.64
   ],
   "top": [
    "2025-10-06",
@@ -228,7 +228,7 @@
    "date": "2026-12-05",
    "price": 43018.34,
    "move": -0.5033,
-   "elapsed": 83,
+   "elapsed": 84,
    "elapsed_to_ext": 75,
    "unit": "天"
   },
@@ -272,70 +272,70 @@
     "C=A"
    ]
   ],
-  "from_top": -0.6186,
+  "from_top": -0.6337,
   "levels": [
    {
     "price": 124752.53,
     "label": "5 浪顶",
     "kind": "static",
     "side": "below",
-    "dist": 1.6216
+    "dist": 1.73
    },
    {
     "price": 86602.91,
     "label": "确认线：B 浪顶，即C 浪起点（2026-09-21）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.8199
+    "dist": 0.8952
    },
    {
     "price": 73083.5,
     "label": "前一个 4 浪区间上沿（3 浪顶）",
     "kind": "static",
     "side": "below",
-    "dist": 0.5358
+    "dist": 0.5993
    },
    {
     "price": 58558.86,
     "label": "A 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.2306
+    "dist": 0.2815
    },
    {
     "price": 58204.89,
     "label": "C = 0.618 × A（按幅度）",
     "kind": "target",
     "side": "below",
-    "dist": 0.2232
+    "dist": 0.2737
    },
    {
     "price": 57412.01,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "below",
-    "dist": 0.2065
+    "dist": 0.2564
    },
    {
     "price": 53948.75,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.1337
+    "dist": 0.1806
    },
    {
     "price": 45695.0,
     "label": "C=0.618A（按点数）",
     "kind": "static",
     "side": "above",
-    "dist": -0.0397
+    "dist": -0.0
    },
    {
     "price": 40651.42,
     "label": "C = A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.1457
+    "dist": -0.1104
    }
   ],
   "config_sig": "[[\"2025-10-06\", \"5\"], [\"2026-06-30\", \"A\"], [\"2026-09-21\", \"B\"]]|2"
