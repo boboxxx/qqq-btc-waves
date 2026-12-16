@@ -95,7 +95,6 @@ td.txt { white-space: normal; min-width: 12em; }
 .ev { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; }
 .ev .d { color: var(--muted); font-variant-numeric: tabular-nums; }
 html.public .private { display: none !important; }
-.static-note { color: var(--muted); font-size: 13px; margin: -4px 0 8px; }
 tr.now td { font-weight: 650; }
 .chart-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 0 8px 10px; }
 .zoom { display: inline-flex; gap: 6px; }
@@ -117,7 +116,20 @@ tr.now td { font-weight: 650; }
 .panel.fs .legend, .panel.fs #sub-hint { display: none; }
 html.fs-lock, html.fs-lock body { overflow: hidden; }
 @media (max-height: 520px) { .panel.fs .chart-bar .toggle, .panel.fs .hint { display: none; } .panel.fs .chart-bar { padding-bottom: 6px; } }
-.static-note.stale { color: var(--ink); background: var(--corr-wash); border-left: 3px solid var(--corr); padding: 6px 10px; border-radius: 0 6px 6px 0; }
+.reading { display: grid; gap: 14px; font-variant-numeric: tabular-nums; }
+.reading .prog-head { color: var(--ink-2); font-size: 13px; }
+.reading h2 { margin: 0; font-size: clamp(19px, 3vw, 23px); }
+.reading h3 { margin: 0 0 4px; font-size: 15px; }
+.reading p { color: var(--ink-2); line-height: 1.8; }
+.reading .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; }
+.reading .cols > div:nth-child(n+3) { border-top: 1px solid var(--hair); padding-top: 12px; }
+.reading details { background: var(--time-wash); padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+.reading summary { cursor: pointer; font-weight: 600; }
+.reading details p { margin-top: 8px; }
+@media (max-width: 760px) {
+  .reading .cols { grid-template-columns: 1fr; gap: 12px; }
+  .reading .cols > div:nth-child(2) { border-top: 1px solid var(--hair); padding-top: 12px; }
+}
 </style>
 
 <div class="wrap">
@@ -132,6 +144,16 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
       <button type="button" id="tab-btc" data-asset="BTC" aria-pressed="false">BTC</button>
     </div>
   </div>
+
+  <section class="card reading" aria-labelledby="reading-title">
+    <div class="prog-head"><strong id="reading-asset"></strong><span id="reading-close"></span></div>
+    <h2 id="reading-title" aria-live="polite"></h2>
+    <div class="cols" id="reading-sections"></div>
+    <details id="review" open>
+      <summary id="review-title"></summary>
+      <div id="review-text"></div>
+    </details>
+  </section>
 
   <div class="status" id="status"></div>
 
@@ -173,15 +195,15 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
   </div>
 
   <div class="cols">
-    <section class="card"><h2>这一段怎么数</h2><p class="static-note" data-stale></p><ol class="waves" id="story"></ol></section>
-    <section class="card"><h2>接下来看哪些价位</h2><p class="static-note" data-stale></p><div class="levels" id="levels"></div></section>
+    <section class="card"><h2>大级别的五浪怎样划分</h2><ol class="waves" id="story"></ol></section>
+    <section class="card"><h2>关键价位的由来</h2><div class="levels" id="levels"></div></section>
   </div>
 
   <section class="card" style="display:grid;gap:14px">
     <div style="display:grid;gap:6px">
-      <h2 style="margin:0">什么时候结束</h2>
+      <h2 style="margin:0">时间比例能说明什么</h2>
       <p class="note" id="t-lede"></p>
-      <p class="static-note" data-stale="timing" style="margin:0"></p>
+      <p class="note">图上的时间位自动更新。下方比例沿用 2026 年 11 月 21 日的研究，供历史对照。转折判断以页首的收盘解读为准。</p>
     </div>
     <div class="panel" style="padding-top:10px">
       <div class="chart-scroll"><div class="chart-box" id="tchart-box" style="min-width:640px"><svg id="tchart" role="img" aria-label="时间窗口图"></svg><div class="tip" id="ttip" hidden></div></div></div>
@@ -206,8 +228,8 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
   </section>
 
   <div class="cols">
-    <section class="card"><h2>三条铁律检查</h2><div class="tbl-scroll"><table id="rules"></table></div><p class="note" id="guides" style="margin-top:10px"></p></section>
-    <section class="card"><h2>另一种数法</h2><div id="alt" class="note" style="display:grid;gap:10px"></div></section>
+    <section class="card"><h2>前一轮推动浪的三条规则</h2><div class="tbl-scroll"><table id="rules"></table></div><p class="note" id="guides" style="margin-top:10px"></p></section>
+    <section class="card"><h2>其他数法与反证</h2><div id="alt" class="note" style="display:grid;gap:10px"></div></section>
   </div>
 
   <section class="card" style="display:grid;gap:8px">
@@ -229,21 +251,20 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
     QQQ: {
       fmt: fmtQ, unit: '', yMin: 235, yMax: 830, ticks: [250, 300, 400, 500, 600, 700, 800], tickFmt: v => String(v),
       big: [['2022-12-28', '0', 260.10, 'lo'], ['2023-07-18', '1', 385.74, 'hi'], ['2023-10-26', '2', 343.66, 'lo'], ['2025-02-19', '3', 539.52, 'hi'], ['2025-04-08', '4', 416.06, 'lo'], ['2026-10-06', '5', 759.66, 'hi']],
-      corr: [['2026-11-20', 'A?', 608.45, 'lo']],
-      lines: [[635.77, '已跌破 635.8'], [568.83, ''], [509.88, '50% 509.9'], [450.93, '61.8% 450.9']],
+      lines: [[635.77, '备选 1 浪顶 635.8'], [568.83, ''], [509.88, '50% 509.9'], [450.93, '61.8% 450.9']],
       zone: [558.28, 577.77, '支撑区 558–578'], zoneFrom: '2025-04-08', zoneLabelAt: 'margin', zoneShort: '支撑区 558–578',
       sold: null,
-      status: [
-        ['所处位置', 'A 浪的最后一段', 'a、b 已走完，c 段还在跌'],
-        ['距 10-06 高点', '−19.9%', '759.66 → 608.45（11-20 收盘）'],
-        ['回撤了整段涨幅', '30.3%', '260.10 → 759.66 这一段'],
-        ['第一支撑区', '558–578', '三种量度在这里重合'],
-        ['A 浪何时结束', '12 月上中旬', '时间窗 12-02 至 12-23，中位数 12-09'],
-      ],
+      review: {
+        date: '2026-12-16',
+        title: '为什么收回 635.77 仍不足以确认 B 浪？',
+        paragraphs: [
+          '11 月 20 日的 608.45 可以暂作 c 段终点。到 12 月 3 日，反弹最高收于 672.16，只收复了自 759.66 下跌点数的 42.1%，也没有超过 b 段高点 690.38。随后回落到 12 月 15 日的 626.53，低点仍高于 608.45。若之后越过 672.16，反弹就不再局限于这段区间，但要确认换浪还得看 690.38。',
+          '12 月 10、11、14、16 日的收盘在 635.77 两侧来回穿越。这个位置来自另一套把 10 月高点当作第 3 浪的数法。11 月的下跌已经让假设中的第 4 浪进入第 1 浪价格区间，后来收回这条线也无法消除已经发生的重叠。',
+          '另一种解释是 c 段仍在延伸，11 月低点后的上涨只是中途反弹。检验它要看 608.45 是否再被跌破。12 月 14 日虽然到了 c 与 a 等时的日期，当天收盘 631.80，离两段等长的 577.77 还有距离。时间相等本身不能证明见底。',
+        ],
+      },
       timing: {
         from: '2026-09-01', to: '2027-02-10', yMin: 540, yMax: 790, ticks: [550, 600, 650, 700, 750], tickFmt: v => String(v), monthEvery: 1,
-        path: [['2026-10-06', '5', 759.66, 'hi'], ['2026-11-05', 'a', 647.05, 'lo'], ['2026-11-11', 'b', 690.38, 'hi'], ['2026-11-20', 'A?', 608.45, 'lo']],
-        lines: [[690.38, 'b 顶 690.4'], [676.49, '确认线 676.5'], [635.77, '已跌破 635.8']],
         zone: [558.28, 577.77, '支撑区'],
         bands: [['2026-12-02', '2026-12-23', '历史比例的中间一半', 'A']],
         marks: [['2026-11-23', 'A=4浪', 0], ['2026-12-02', 'c=0.618a', 1], ['2026-12-09', '中位数', 0], ['2026-12-14', 'c=a', 1], ['2027-01-05', 'c=1.618a', 1], ['2027-01-19', 'A-B-C≥2浪', 0]],
@@ -252,9 +273,9 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
       tLede: '波浪理论用斐波那契比例来估时间，但时间比价格更难估。下面先按比例算出几个日期，再用 1985 年以来的纳指数据检验这些比例准不准，最后看过去跌到这个深度以后又走了多久。',
       tProjTitle: 'A 浪的时间位（c 段从 11-11 开始，a 段用了 22 个交易日）',
       tProj: [
-        ['11-23 前后', 'A 浪和 2025 年的 4 浪一样长（34 个交易日）。到 11-20 已经 33 个交易日，所以最早下周就可能见底。'],
+        ['11-23 前后', '从 10 月高点数 34 个交易日，与 2025 年的第 4 浪等时。'],
         ['12-02', 'c 段时长 = 0.618 × a 段。'],
-        ['12-14', 'c 段 = a 段。价格上 c = a 是 577.77，时间和价格在这里同时满足，是最值得注意的一个组合。'],
+        ['12-14', '从 b 段高点起算，经过了与 a 段相同的交易日数。等时与等长是两项独立的检验。'],
         ['2027-01-05', 'c 段 = 1.618 × a 段。'],
         ['12-02 至 12-23', '用历史分布代替固定比例：纳指 1985 年以来 69 次同类的“跌-涨-跌”里，只看 c 段已经走了至少 7 天的 58 次，c/a 的中间一半是 0.64–1.33 倍，对应这段日期，中位数 12-09。'],
         ['2027-01-19 以后', '<b>整个调整</b>（A-B-C 全部走完）：这次修正的是 2022 年以来整段五浪，级别比 2 浪（71 个交易日）和 4 浪高，通常不会比它们短。从 10-06 数 71 个交易日是 2027-01-19。'],
@@ -272,15 +293,14 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
         '<b>3 浪（2023-10 → 2025-02，539.52，+57%）</b>：内部 (i) 涨到 502.96（2024-07），(ii) 是 2024-08 日元套利平仓，跌到 434.77；(iii) 涨到 538.17（2024-12），(iv) 回到 505.08（2025-01），(v) 到顶。长度是 1 浪的 1.56 倍，接近常见的 1.618。',
         '<b>4 浪（→2025-04-08，416.06，−22.9%）</b>：关税冲击。回撤 3 浪 63%，偏深，但没有跌进 1 浪顶 385.74 以下，规则成立。',
         '<b>5 浪（→2026-10-06，759.66，+83%）</b>：最长的一浪，属于“延长 5 浪”。内部 (i)(iii)(v) 分别涨 +53%、+34%、+15%，一浪比一浪弱，是典型的末端衰竭。',
-        '<b>现在：A 浪（10-06 至今，−19.9%）</b>：先跌到 647（a），反弹到 690（b），再跌到 608（c，进行中；11-20 单日 −5.7%）。A 浪还没结束。五浪走完后，通常会对整段涨幅做一次 A-B-C 调整。',
       ],
       levels: [
-        ['558–578', '第一支撑区，A 浪最可能结束的地方。三种量度重合：c 段等于 a 段 577.77、整段涨幅 38.2% 回撤 568.83、5 浪内部 (ii) 浪低点 558.28。'],
+        ['558–578', '三个参照点相邻。c 与 a 等长对应 577.77，整段涨幅回撤 38.2% 对应 568.83，第 5 浪内部 (ii) 浪低点为 558.28。'],
         ['508–510', '第二支撑区。50% 回撤 509.88，与 c 段 = 1.618 倍 a 段 508.18 重合。'],
-        ['416–540', '前一个 4 浪的区间，大级别调整常见的终点。离现在还很远，只作参考。'],
-        ['676 / 690', 'A 浪结束的确认：反弹后收盘站上 676.49（11-19 盘中高点）是第一个信号；站上 690.38（b 段高点）基本可以确认 A 浪结束、B 浪开始。'],
-        ['635.77', '11-20 收盘 608.45 已跌破。“10 月高点只是第 3 浪、后面还有第 5 浪新高”的看涨数法因此作废，这里变成上方阻力。'],
-        ['759.66', '向上的失效线。重新创新高，说明 5 浪还没走完，这套数法就要改。'],
+        ['416–540', '前一个 4 浪的价格区间。'],
+        ['676 / 690', '676.49 是 11 月 19 日的盘中高点。690.38 是 11 月 11 日 b 段的收盘高点，系统用收盘摆动判断换浪。'],
+        ['635.77', '已作废的看涨备选数法中的第 1 浪顶。'],
+        ['759.66', '原第 5 浪顶。若调整中收盘创新高，需要复核浪级。'],
       ],
       rules: [
         ['2 浪不跌破 1 浪起点', '343.66 > 260.10'],
@@ -296,21 +316,20 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
     BTC: {
       fmt: fmtB, unit: '', yMin: 13000, yMax: 150000, ticks: [15000, 20000, 30000, 50000, 70000, 100000, 150000], tickFmt: v => (v / 1000) + 'K',
       big: [['2022-11-21', '0', 15787.28, 'lo'], ['2023-07-13', '1', 31476.05, 'hi'], ['2023-09-11', '2', 25162.65, 'lo'], ['2024-03-13', '3', 73083.50, 'hi'], ['2024-09-06', '4', 53948.75, 'lo'], ['2025-10-06', '5', 124752.53, 'hi']],
-      corr: [['2026-06-30', 'A', 58558.86, 'lo'], ['2026-09-21', 'B', 86602.91, 'hi'], ['2026-11-20', 'C?', 58798.98, 'lo']],
-      lines: [[86602.91, '失效线 86.6K'], [70269.91, '50% 70.3K'], [57412.01, '61.8% 57.4K'], [45695, 'C=0.618A 45.7K'], [40651, 'C=A 40.7K']],
+      lines: [[86602.91, 'B 浪顶 86.6K'], [70269.91, '50% 70.3K'], [57412.01, '61.8% 57.4K'], [45695, '按点数 45.7K'], [40651, '按跌幅 40.7K']],
       zone: [53948.75, 73083.50, '前一个 4 浪区间 53.9K–73.1K'], zoneFrom: '2024-09-06', zoneLabelAt: '2025-01-10', zoneShort: '前 4 浪区间',
       sold: null,
-      status: [
-        ['所处位置', '调整的 C 浪', '五浪在 2025-10-06 见顶，A、B 已走完'],
-        ['距 2025-10 高点', '−52.9%', 'C 段最低收盘 58,799（11-20）；11-21 盘中 55,632'],
-        ['回撤了整段涨幅', '60.5%', '15,787 → 124,753 这一段'],
-        ['关键支撑', '57.4K / 53.9K', '61.8% 回撤 / 前 4 浪低点'],
-        ['C 浪何时结束', '估不准', '比例给出 2027-01 至 06，历史上没有预测力'],
-      ],
+      review: {
+        date: '2026-12-15',
+        title: '反弹超过 12%，为何仍要把 C 浪延伸列为可能？',
+        paragraphs: [
+          '12 月 3 日收于 52,760.89，已经跌穿 A 浪低点 58,558.86 和前一轮第 4 浪低点 53,948.75。此前认为 C 浪会在第 4 浪区间止跌的解释至此失效。到 12 月 5 日，C 浪从 B 浪顶下跌约 50.3%，接近 A 浪的 53.1%，但日线上还没有足够的转折把内部五浪数清。',
+          '从 43,018.34 反弹到 12 月 9 日的 50,420.13，看起来涨了 17.2%，实际只收复了整段 C 浪下跌点数的 17.0%。12 月 15 日收于 44,234.39，再次低于 45,695。反弹可能只是 C 浪内部的修正，单凭这次上涨还不能把低点标成第 (v) 浪终点。',
+          '如果 43,018.34 是底部，后续应先观察回落能否守住该低点、反弹能否越过 50,420.13，再看能否重回前一轮第 4 浪区间。50,420.13 出现在候选低点之后，只能用来判断反弹力度。若后面创出新低，系统会重新寻找内部反弹高点，确认线也可能随之下移。',
+        ],
+      },
       timing: {
         from: '2025-09-01', to: '2027-07-31', yMin: 35000, yMax: 132000, ticks: [40000, 60000, 80000, 100000, 120000], tickFmt: v => (v / 1000) + 'K', monthEvery: 3,
-        path: [['2025-10-06', '5', 124752.53, 'hi'], ['2026-02-05', '(a)', 62702.10, 'lo'], ['2026-05-10', '(b)', 82138.93, 'hi'], ['2026-06-30', 'A', 58558.86, 'lo'], ['2026-09-21', 'B', 86602.91, 'hi'], ['2026-11-20', 'C?', 58798.98, 'lo']],
-        lines: [[86602.91, 'B 顶 86.6K'], [57412.01, '61.8% 57.4K'], [45695, 'C=0.618A 45.7K'], [40651, 'C=A 40.7K']],
         zone: [53948.75, 73083.50, '前 4 浪区间'],
         bands: [['2026-10-05', '2026-10-19', '前两轮熊市长度', null]],
         marks: [['2027-01-01', 'C=0.382A', 0], ['2027-03-05', 'C=0.618A', 1], ['2027-06-15', 'C=A', 0]],
@@ -319,7 +338,7 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
       tLede: '波浪理论用斐波那契比例来估时间，但时间比价格更难估。下面先按比例算出几个日期，再用 2014 年以来的 BTC 数据检验这些比例准不准，最后和前几轮熊市的时长比较。',
       tProjTitle: 'C 浪的时间位（C 浪从 9-21 开始，A 浪用了 267 天）',
       tProj: [
-        ['2026-10 已过', '前两轮完整熊市从顶到底分别用了 364 天（2017-12 → 2018-12）和 378 天（2021-11 → 2022-11）。这次到今天已经 411 天，按这个尺子底部应该已经到了。但这次只跌了 53%，那两次是 83% 和 77%。'],
+        ['2026-10', '前两轮完整熊市从顶到底分别用了 364 天和 378 天。本轮在这个时间窗之后仍创出收盘新低。'],
         ['2027-01-01', 'C 浪 = 0.382 × A 浪的时长。'],
         ['2027-03-05', 'C 浪 = 0.618 × A 浪。'],
         ['2027-06-15', 'C 浪 = A 浪。'],
@@ -328,10 +347,10 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
       tCheck: [
         '做法：把 2014-09 至 2025-09 BTC 所有“跌-涨-跌”三段（后一段的高点和低点都更低）找出来，看 C 段时长是否落在 A 段的 0.618、1 或 1.618 倍 ±15% 以内，再和随机打乱配对比较。',
         '<b>15% 摆动</b>（18 次）：33% 落在比例附近，随机配对 21%（p = 0.17）。<br><b>25% 摆动</b>（9 次）：44% 对 38%（p = 0.49）。',
-        '样本少，而且都看不出比随机好。C 段的时长从 A 段的 0.27 倍到 5.4 倍都有（10%–90% 分位）。对 BTC，时间比例基本给不出有用的日期，价格位（57.4K、53.9K）比日期更值得看。',
+        '样本少，而且都看不出比随机好。C 段的时长从 A 段的 0.27 倍到 5.4 倍都有（10%–90% 分位）。对 BTC，这些样本不足以用时间比例预测见底日期。',
       ],
       tEpsTitle: '过去 BTC 从两年高点跌 50% 以上的几次',
-      tEpsNote: '数据从 2014-09 开始，2013–2015 那一轮的顶点不在数据里，没有放进表。完整的熊市（2017、2021 年 11 月开始的两次）都走了一年左右、跌了 77%–83%；2021 年 4 月那次只用了 98 天。这次时间已经比前两轮熊市都长，跌幅却浅得多，这本身就说明它不完全照着以往的周期走。',
+      tEpsNote: '数据从 2014-09 开始，2013–2015 那一轮的顶点不在数据里，没有放进表。完整的熊市（2017、2021 年 11 月开始的两次）都走了一年左右、跌了 77%–83%；2021 年 4 月那次只用了 98 天。各轮的起止时间和跌幅不同，仅凭这几次样本很难推断下一次低点。',
       story: [
         '<b>起点 0（2022-11-21，15,787）</b>：FTX 倒闭后的熊市最低收盘。',
         '<b>1 浪（→2023-07，31,476，+99%）</b>；<b>2 浪</b>回落到 25,163，回撤 1 浪 40%。',
@@ -339,14 +358,14 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
         '<b>4 浪（→2024-09-06，53,949，−26%）</b>：横盘半年，回撤 3 浪 39.9%，几乎正好是教科书的 38.2%。',
         '<b>5 浪（→2025-10-06，124,753，+131%）</b>：内部 (i) 到 106K，(ii) 回到 76K（关税冲击），之后走完到顶。',
         '<b>调整 A 浪（→2026-06-30，58,559，−53%）</b>：内部是 (a) 62.7K、(b) 82.1K、(c) 58.6K 三段。<b>B 浪</b>反弹到 86,603，回撤 A 浪 42%。',
-        '<b>现在：C 浪（9-21 至今，最低收盘 −32.1%）</b>：已经回到前一个 4 浪区间（53,949–73,084）里面。11-21 盘中一度跌到 55,632，跌破了 A 浪低点 58,559 和 61.8% 回撤 57,412，但收盘价还没有跌破。',
       ],
       levels: [
-        ['57,412', '整段涨幅的 61.8% 回撤。11-21 盘中已经跌破，收盘价还在上方。'],
-        ['53,949', '前一个 4 浪的低点（2024-09）。五浪结束后的调整，常常止于前一个 4 浪区间；跌破说明调整比“标准”更深。'],
-        ['45,695', 'C 浪 = 0.618 倍 A 浪的位置。'],
-        ['40,651', 'C 浪与 A 浪等幅（同样 −53%）的位置，常见的 C 浪终点之一。'],
-        ['86,603', '向上的失效线（B 浪顶）。收盘站上去，“C 浪进行中”的说法就不成立。'],
+        ['58,559', 'A 浪的收盘低点，用来判断 C 浪是否已超出 A 浪的下跌范围。'],
+        ['57,412', '2022 年低点到 2025 年高点涨幅的 61.8% 回撤位。'],
+        ['53,949', '上一轮第 4 浪的低点，也是该浪价格区间的下沿。'],
+        ['45,695', '以美元点数计算，从 B 浪顶减去 A 浪所跌点数的 61.8%。'],
+        ['40,651', '以百分比计算，从 B 浪顶下跌与 A 浪相同的比例（约 53.1%）。'],
+        ['86,603', 'B 浪顶，也是 C 浪起点。若没有合适的内部反弹高点，系统才用它来确认 C 浪结束。'],
       ],
       rules: [
         ['2 浪不跌破 1 浪起点', '25,163 > 15,787'],
@@ -356,15 +375,12 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
       guides: '比例上：3 浪 ≈ 3.05 × 1 浪；4 浪回撤 3 浪 39.9%（接近 38.2%）；B 浪回撤 A 浪 42.4%。这一套比 QQQ 的更接近教科书形态。',
       alt: [
         '<b>2025-01 就已见顶</b>：把 106K（2025-01）当作 5 浪顶，之后 76K → 124.7K 是创新高的 B 浪（扩张平台），124.7K 以后才是 C 浪。数法不同，但结论一样：2025-10 以后是大级别调整。',
-        '<b>C 浪已经接近完成</b>：如果 C 浪只走到前 4 浪区间（53.9K–57.4K）就结束，之后会有新一轮上涨。判断依据是能否收复 86,603 的 B 浪顶。',
+        '<b>在前一轮第 4 浪区间止跌的假设已失效。</b>2026 年 12 月 3 日收盘跌破该区间下沿。即使价格重新进入该区间，也不能把之后形成的新低从数浪中删掉。',
       ],
     },
   };
 
   const t = s => Date.parse(s + 'T00:00:00Z');
-  // when the hand-written notes were written, and which leg the tracker was in then
-  ASSETS.QQQ.written = { date: '2026-11-21', leg: 'A', state: 'running' };
-  ASSETS.BTC.written = { date: '2026-11-21', leg: 'C', state: 'running' };
   // Live progress from code/wave_tracker.py replaces the hand-written correction points.
   Object.keys(ASSETS).forEach(name => {
     const st = RAW[name].status, a = ASSETS[name], px = new Map(RAW[name].series);
@@ -652,8 +668,34 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
     document.getElementById('wave-table-note').textContent = degree ? `按上面选的级别展开到${degree === 2 ? '小浪' : '中浪'}。没有展开的浪是因为时间太短，日线上分不出更小的浪。` : '只显示大浪；选“中浪”或“小浪”可以展开。';
   }
 
+  function renderAnalysis() {
+    const { last, analysis } = RAW[current].final;
+    const { review } = ASSETS[current];
+    document.getElementById('reading-asset').textContent = current + ' · 收盘波浪解读';
+    document.getElementById('reading-close').textContent = last[0] + ' 收盘 ' + fmtQ(last[1]) +
+      (current === 'BTC' ? '（UTC）' : '（纽约时间）');
+    document.getElementById('reading-title').textContent = analysis.title;
+    document.getElementById('reading-sections').replaceChildren(...analysis.sections.map(([heading, text]) => {
+      const block = document.createElement('div'), title = document.createElement('h3'), p = document.createElement('p');
+      title.textContent = heading;
+      p.textContent = text;
+      block.append(title, p);
+      return block;
+    }));
+    const details = document.getElementById('review');
+    details.hidden = last[0] < review.date;
+    details.open = t(last[0]) - t(review.date) < 7 * DAY && RAW[current].final.state === 'turned';
+    document.getElementById('review-title').textContent = review.date + ' 复盘 · ' + review.title;
+    document.getElementById('review-text').replaceChildren(...review.paragraphs.map(text => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      return p;
+    }));
+  }
+
   function renderText() {
     const a = ASSETS[current];
+    renderAnalysis();
     document.getElementById('status').innerHTML = RAW[current].tiles.map(([k, v, sub]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
     document.getElementById('story').innerHTML = a.story.map(x => `<li>${x}</li>`).join('');
     document.getElementById('levels').innerHTML = a.levels.map(([v, txt]) => `<div class="lv"><b>${v}</b><span class="note">${txt}</span></div>`).join('');
@@ -683,9 +725,10 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
     eps.forEach(e => { rows += `<tr><td>${e.peak}</td><td>${e.trough}</td><td class="n">${pct(e.depth)}</td><td class="n">${e.days_to_trough} 天</td><td class="n">${e.days_to_hit} 天</td><td class="n">${e.rows_hit_to_trough} ${unit}</td><td class="n">${pct(e.more_after_hit)}</td></tr>`; });
     // the decline in progress, measured from the 5-wave top on the closes the tracker supplied
     const topD = RAW[current].status.top[0], topP = RAW[current].status.top[1];
-    const since = RAW[current].series.filter(p => p[0] >= topD);
+    const settledDate = RAW[current].final.last[0];
+    const since = RAW[current].series.filter(p => p[0] >= topD && p[0] <= settledDate);
     const hitRow = since.find(p => p[1] <= topP * (1 - tm.thr));
-    const nw = { peak: topD, depth: Math.min(...since.map(p => p[1])) / topP - 1, days: Math.round((t(RAW[current].last[0]) - t(topD)) / 864e5),
+    const nw = { peak: topD, depth: Math.min(...since.map(p => p[1])) / topP - 1, days: Math.round((t(settledDate) - t(topD)) / 864e5),
                  hit: hitRow ? Math.round((t(hitRow[0]) - t(topD)) / 864e5) + ' 天' : '还没到' };
     rows += `<tr class="now"><td>${nw.peak}</td><td class="ongoing">进行中</td><td class="n">${pct(nw.depth)}</td><td class="n">${nw.days} 天+</td><td class="n">${nw.hit}</td><td class="n">?</td><td class="n">?</td></tr>`;
     document.getElementById('t-eps').innerHTML = rows;
@@ -844,23 +887,7 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
     const tagName = { key: '关键', notice: '价位', info: '记录' };
     document.getElementById('p-events').innerHTML = R.events.length ? R.events.slice(0, 8).map(e => `<div class="ev"><span class="d">${e.date}</span><span class="note"><span class="tag${e.level === 'key' ? ' key' : ''}">${tagName[e.level] || e.level}</span>${esc(e.text.replace(/^(QQQ|BTC) /, ''))}</span></div>`).join('') : '<p class="note">程序开始跟踪以来还没有新的变化。</p>';
     const turn = current === 'QQQ' ? '5%' : '12%', sw = current === 'QQQ' ? '5%' : '6%';
-    document.getElementById('p-rule').textContent = `规则：当前这一浪从极值反方向走出 ${turn}，记为“可能已结束”；收盘越过这一浪里最后一个反向摆动点（≥${sw} 的摆动），或者没有这种摆动时越过这一浪的起点，才算确认，下一浪随即开始。全部按收盘价判断，盘中价只做参考。数法本身（哪些点已经确定）写在 code/waves/wave_count.json 里。`;
-  }
-
-  // Hand-written notes are dated; once the tracker moves past the leg they describe, say so above them.
-  function renderStale() {
-    const w = ASSETS[current].written, R = RAW[current], st = R.status, f = R.final || st;
-    const days = Math.round((t(R.last[0]) - t(w.date)) / DAY), flags = st.flags || [];
-    let tail, stale = true;
-    if (flags.length) tail = `之后程序提示：${flags.join('；')}。下面的内容可能已经不成立，以上面的“最新进度”为准。`;
-    else if (f.leg !== w.leg) tail = `当时是 ${w.leg} 浪，现在${f.leg ? `已经进入 ${f.leg} 浪` : ' A-B-C 调整已经走完'}。内容已经过时，只作记录，以上面的“最新进度”为准。`;
-    else if (f.state === 'turned' && w.state !== 'turned') tail = `之后 ${w.leg} 浪出现了可能已经结束的初步信号，内容可能已经过时，以上面的“最新进度”为准。`;
-    else { stale = false; tail = `之后仍在 ${w.leg} 浪里，大方向没变；具体数字以上面的“最新进度”为准。`; }
-    document.querySelectorAll('[data-stale]').forEach(el => {
-      const head = el.dataset.stale === 'timing' ? '图里的价格、时间位随进度自动更新；下面的文字和检验' : '这段解读';
-      el.textContent = `${head}写于 ${w.date}${days > 0 ? `（${days} 天前）` : ''}。${tail}`;
-      el.classList.toggle('stale', stale);
-    });
+    document.getElementById('p-rule').textContent = `从极值反向走出 ${turn} 会触发初步提示，之后回吐也会保留这条记录。换浪要看收盘能否越过本浪起点至极值之间最后一个反向摆动点（摆动至少 ${sw}）。没有这样的转折时，B、C 浪用本浪起点作确认线，A 浪越过第 5 浪顶则要重新数浪。盘中价和期货估算只供参考。`;
   }
 
   function setAsset(name) {
@@ -868,7 +895,7 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
     try { localStorage.setItem('wave-asset', name); } catch (e) {}
     document.querySelectorAll('[data-asset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.asset === name)));
     if (view) view = clampView(view.t0, view.t1);
-    renderText(); renderStale(); draw(); drawTiming();
+    renderText(); draw(); drawTiming();
   }
   document.querySelectorAll('[data-asset]').forEach(b => b.addEventListener('click', () => setAsset(b.dataset.asset)));
   function syncControls() {

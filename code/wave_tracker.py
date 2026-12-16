@@ -35,6 +35,8 @@ import numpy as np
 import pandas as pd
 import requests
 
+from waves.analysis import analyse
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "code" / "waves" / "wave_count.json"
 TEMPLATE = ROOT / "code" / "waves" / "waves_template.html"
@@ -307,7 +309,7 @@ def evaluate(s: pd.Series, cfg: dict) -> dict:
     if state == "running":
         summary = f"{name}进行中" + (f"，内部第 {cur_sub} 段" if cur_sub else "") + f"。目前{'最低' if down else '最高'}收盘 {ext_p:,.2f}（{ext_d.date()}），比起点{'下跌' if down else '上涨'} {abs(move):.1%}。"
     else:
-        summary = f"{name}可能已经结束：从 {ext_p:,.2f}（{ext_d.date()}）{'反弹' if down else '回落'}超过 {cfg['turn']:.0%}，等待确认。"
+        summary = f"{name}可能已经结束：从 {ext_p:,.2f}（{ext_d.date()}）起，{'反弹' if down else '回落'}幅度曾达到 {cfg['turn']:.0%}，等待确认。"
     if conf_text:
         summary += f"确认信号：{conf_text}。"
     out.update({
@@ -568,8 +570,8 @@ def build_page(out_dir: Path, assets: dict) -> Path:
     raw = {}
     for name, a in assets.items():
         s, st, info, cfg = a["series"], a["live"], a["info"], a["cfg"]
-        hist = s.loc[cfg["history_start"]:]
-        raw[name] = {"series": [[str(d.date()), round(float(v), 2)] for d, v in hist.items()], "last": [str(s.index[-1].date()), round(float(s.iloc[-1]), 2)],
+        history = s.loc[cfg["history_start"]:]
+        raw[name] = {"series": [[str(d.date()), round(float(v), 2)] for d, v in history.items()], "last": [str(s.index[-1].date()), round(float(s.iloc[-1]), 2)],
                      "status": st, "final": a["final"], "info": info, "tiles": tiles(name, st, info), "events": a["events"],
                      "staticSub": cfg.get("static_sub", []), "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
                      "timing": {"eps": hist.get(name, {}).get("eps", []), "thr": hist.get(name, {}).get("thr", 0.2)}, "histStart": hist.get(name, {}).get("histStart", "")}
@@ -619,7 +621,9 @@ def run_once(out_dir: Path, send: bool, send_all: bool = False) -> list[dict]:
         final["config_sig"] = sig
         new_state[name] = final
         all_events += ev
-        assets[name] = {"series": s, "live": live, "final": {"summary": final["summary"], "last": final["last"], "leg": final.get("leg"), "state": final["state"]},
+        report = {key: final[key] for key in ("summary", "last", "leg", "state")}
+        report["analysis"] = analyse(settled, final, cfg)
+        assets[name] = {"series": s, "live": live, "final": report,
                         "info": info, "cfg": cfg, "events": []}
     if all_events:
         append_events(events_path, all_events)
