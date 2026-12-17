@@ -37,18 +37,13 @@ import requests
 
 from waves.analysis import analyse
 from waves.projection import project
+from waves.trading_calendar import Clock, NYSE_DAY
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "code" / "waves" / "wave_count.json"
 TEMPLATE = ROOT / "code" / "waves" / "waves_template.html"
 DEFAULT_OUT = ROOT / "data" / "waves"
 
-NYSE_HOLIDAYS = pd.to_datetime([
-    "2026-11-26", "2026-12-25",
-    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
-    "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25",
-])
-NYSE_DAY = pd.offsets.CustomBusinessDay(holidays=NYSE_HOLIDAYS)
 NYSE_EARLY_CLOSE = {pd.Timestamp(d) for d in ("2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24")}  # 13:00 closes
 DOWN_LEGS = {"A", "C"}  # this is a correction of an advance: A and C fall, B rises
 LETTERS = "abcdefghij"
@@ -132,26 +127,6 @@ def overnight_estimate(s: pd.Series, info: dict, proxy: str, now: pd.Timestamp |
                "label": "期货估算", "source": proxy,
                "proxy": {"symbol": proxy, "price": round(fut, 2), "ref": round(ref, 2), "ref_time": close_at.strftime("%Y-%m-%d %H:%M"),
                          "move": round(fut / ref - 1, 5), "close": round(float(s.iloc[-2]), 2)}}
-
-
-class Clock:
-    """Counts time in trading sessions (QQQ) or calendar days (BTC), and projects forward."""
-
-    def __init__(self, index: pd.DatetimeIndex, unit: str):
-        self.index, self.unit = index, unit
-
-    def dist(self, d0: pd.Timestamp, d1: pd.Timestamp) -> int:
-        if self.unit == "days":
-            return int((d1 - d0).days)
-        return int(self.index.get_loc(d1) - self.index.get_loc(d0))
-
-    def add(self, d0: pd.Timestamp, n: float) -> pd.Timestamp:
-        if self.unit == "days":
-            return d0 + pd.Timedelta(days=round(n))
-        k = self.index.get_loc(d0) + int(round(n))
-        if k < len(self.index):
-            return self.index[k]
-        return self.index[-1] + (k - len(self.index) + 1) * NYSE_DAY
 
 
 # ----------------------------------------------------------------------------------------- swings

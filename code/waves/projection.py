@@ -1,7 +1,29 @@
-"""Conditional price paths. No trading signals, probabilities or dates are inferred."""
+"""Conditional price paths on a rolling schedule, independent of trade and confirmation rules."""
 from __future__ import annotations
 
 import pandas as pd
+
+from .trading_calendar import Clock
+
+# Illustrative Fibonacci spacing from the last close, not estimated times of arrival.
+CHECKPOINTS = (5, 8, 13, 21)
+
+
+def _schedule(closes, st, cfg, routes):
+    clock = Clock(closes.index, cfg["unit"])
+    last = pd.Timestamp(st["last"][0])
+    dates = {n: str(clock.add(last, n).date()) for n in CHECKPOINTS}
+    for route in routes:
+        # All branches end on the same date. A direct test has only the end point.
+        bars = CHECKPOINTS[-len(route["steps"]):]
+        route["points"] = [{"bar": n, "date": dates[n], "price": price}
+                           for n, price in zip(bars, route["steps"])]
+
+    # Independent time ratios are anchored to the actual wave, never to today's price.
+    prefix = {"A": "c=", "B": "B=", "C": "C="}[st["leg"]]
+    marks = [{"date": d, "label": label} for d, label, short in st.get("marks", [])
+             if short.startswith(prefix) and st["last"][0] < d <= dates[CHECKPOINTS[-1]]]
+    return {"unit": cfg["unit"], "bars": CHECKPOINTS[-1], "end": dates[CHECKPOINTS[-1]], "marks": marks}
 
 
 def _route(key, title, last, test, end, note):
@@ -111,4 +133,5 @@ def project(closes: pd.Series, st: dict, cfg: dict) -> dict:
         rule = f"A 浪尚无独立确认线。收盘高于第 5 浪顶 {st['top'][1]:,.2f} 时需要重新数浪。"
     else:
         rule = f"{leg} 浪尚无独立确认线，等待新的收盘转折。"
-    return {"routes": routes, "rule": rule, "confirm": confirm}
+    schedule = _schedule(closes, st, cfg, routes)
+    return {"routes": routes, "rule": rule, "confirm": confirm, "schedule": schedule}
