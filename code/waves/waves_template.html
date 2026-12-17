@@ -41,6 +41,9 @@ h2 { font-size: 18px; margin: 0 0 8px; text-wrap: balance; }
 p { margin: 0; }
 .lede { color: var(--ink-2); max-width: 68ch; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.controls a { color: var(--price); font-size: 14px; text-decoration: none; }
+.controls a:hover { text-decoration: underline; }
+#forecast { scroll-margin-top: 14px; }
 .tabs { display: inline-flex; border: 1px solid var(--hair); border-radius: 8px; padding: 3px; background: var(--surface); }
 .tabs button { font: inherit; font-weight: 600; border: 0; background: transparent; color: var(--ink-2); padding: 6px 18px; border-radius: 6px; cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
@@ -130,6 +133,42 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
   .reading .cols { grid-template-columns: 1fr; gap: 12px; }
   .reading .cols > div:nth-child(2) { border-top: 1px solid var(--hair); padding-top: 12px; }
 }
+/* Projection */
+.forecast { --rise: #007764; --side: #7759b0; --fall: #bf4a21; font-variant-numeric: tabular-nums; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .forecast { --rise: #45c6ac; --side: #bfabf4; --fall: #ff966a; }
+}
+:root[data-theme="dark"] .forecast { --rise: #45c6ac; --side: #bfabf4; --fall: #ff966a; }
+.forecast [hidden] { display: none; }
+.forecast h2 { margin: 0; }
+.forecast header { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; align-items: baseline; }
+.forecast header span { font-size: 14px; color: var(--ink-2); }
+.forecast .route-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+.forecast [data-route=up] { --route: var(--rise); }
+.forecast [data-route=range] { --route: var(--side); }
+.forecast [data-route=down] { --route: var(--fall); }
+.forecast button { --route: var(--ink); display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hair); color: var(--ink-2); background: transparent; font: inherit; font-size: 13px; font-weight: 550; padding: 5px 11px; min-height: 34px; border-radius: 7px; cursor: pointer; }
+.forecast button:not([data-route=all])::before, .route-text strong::before { content: ""; display: inline-block; width: 14px; border-top: 2px dashed var(--route); }
+.forecast button[aria-pressed=true], .forecast button:hover { border-color: var(--route); color: var(--route); background: var(--pre-wash); }
+.forecast button:focus-visible { outline: 2px solid var(--price); outline-offset: 2px; }
+.forecast svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.route-text { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px 20px; margin: 10px 0 12px; }
+.route-text article { min-width: 0; border-top: 1px solid var(--hair); padding-top: 10px; }
+.route-text strong { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--route); }
+.route-text b { display: block; line-height: 1.5; font-size: 16px; margin: 3px 0; }
+.route-text p, .forecast .guide { color: var(--ink-2); font-size: 13px; line-height: 1.65; margin: 0; }
+.forecast .rule { font-weight: 550; font-size: 14px; margin: 10px 0 4px; }
+@media (max-width: 540px) {
+  .forecast.card { padding: 14px 12px; }
+  .forecast .route-picker { gap: 4px; }
+  .forecast button { padding: 5px 7px; font-size: 12px; gap: 4px; }
+  .forecast button:not([data-route=all])::before { width: 9px; }
+  .route-text { grid-template-columns: 1fr; gap: 8px; }
+  .route-text article { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding-top: 7px; }
+  .route-text b { font-size: 14px; margin: 0; }
+  .route-text p { width: 100%; }
+}
+/* End projection */
 </style>
 
 <div class="wrap">
@@ -143,6 +182,7 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
       <button type="button" id="tab-qqq" data-asset="QQQ" aria-pressed="true">QQQ</button>
       <button type="button" id="tab-btc" data-asset="BTC" aria-pressed="false">BTC</button>
     </div>
+    <a href="#forecast">查看未来走势推演 ↓</a>
   </div>
 
   <section class="card reading" aria-labelledby="reading-title">
@@ -153,6 +193,22 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
       <summary id="review-title"></summary>
       <div id="review-text"></div>
     </details>
+  </section>
+
+  <section class="card forecast" id="forecast" aria-labelledby="forecast-title">
+    <header><h2 id="forecast-title">未来走势推演</h2><span id="forecast-asof"></span></header>
+    <div id="forecast-body">
+      <div class="route-picker" role="group" aria-label="选择推演路径">
+        <button type="button" data-route="all" aria-pressed="true">全部</button>
+        <button type="button" data-route="up" aria-pressed="false">上行</button>
+        <button type="button" data-route="range" aria-pressed="false">整理</button>
+        <button type="button" data-route="down" aria-pressed="false">下行</button>
+      </div>
+      <svg id="forecast-chart" role="img" aria-describedby="forecast-notes forecast-rule"></svg>
+      <div class="route-text" id="forecast-notes" aria-live="polite"></div>
+    </div>
+    <p class="rule" id="forecast-rule"></p>
+    <p class="guide" id="forecast-guide">实线为最近 28 根日线的收盘价。右侧虚线只展示可能的先后顺序，不代表到达日期或发生概率。上行和下行中的小折返按首段的 38.2% 示意，整理线在近期区间内示意波动。</p>
   </section>
 
   <div class="status" id="status"></div>
@@ -668,6 +724,110 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
     document.getElementById('wave-table-note').textContent = degree ? `按上面选的级别展开到${degree === 2 ? '小浪' : '中浪'}。没有展开的浪是因为时间太短，日线上分不出更小的浪。` : '只显示大浪；选“中浪”或“小浪”可以展开。';
   }
 
+  // Projection chart. Keep the live view and the settled-close scenarios independent.
+  let routeKey = 'all';
+  const routeButtons = document.querySelectorAll('#forecast button[data-route]');
+  routeButtons.forEach(button => button.addEventListener('click', () => {
+    routeKey = button.dataset.route;
+    renderProjection();
+  }));
+
+  function renderProjection() {
+    const R = RAW[current], { last, projection } = R.final;
+    const { routes, rule } = projection;
+    const chart = document.getElementById('forecast-chart');
+    const notes = document.getElementById('forecast-notes');
+    document.getElementById('forecast-asof').textContent = current + ' · ' + last[0] + ' 收盘 ' + fmtQ(last[1]);
+    document.getElementById('forecast-rule').textContent = rule;
+    document.getElementById('forecast-body').hidden = !routes.length;
+    document.getElementById('forecast-guide').hidden = !routes.length;
+    if (!routes.length) { chart.innerHTML = ''; notes.innerHTML = ''; return; }
+    routeButtons.forEach(b => {
+      b.hidden = b.dataset.route !== 'all' && !routes.some(r => r.key === b.dataset.route);
+      b.setAttribute('aria-pressed', String(b.dataset.route === routeKey));
+    });
+    const shown = routes.filter(r => routeKey === 'all' || r.key === routeKey);
+    notes.innerHTML = shown.map(r => {
+      const value = r.band ? r.band.map(fmtQ).join(' – ') : fmtQ(r.steps[r.steps.length - 1]);
+      return `<article data-route="${r.key}"><strong>${esc(r.title)}</strong><b>${value}</b><p>${esc(r.note)}</p></article>`;
+    }).join('');
+    const history = R.series.filter(([d]) => d <= last[0]).slice(-28);
+    const w = Math.max(250, Math.round(chart.clientWidth)), small = w < 540;
+    const h = small ? 270 : 318, top = 34, bottom = h - 30;
+    const left = current === 'BTC' ? 39 : 33, right = w - (small ? 57 : 90);
+    const split = Math.round(left + (right - left) * 0.46);
+    // Keep the same price scale while toggling paths. Dates stop at the last real close.
+    const prices = history.map(p => p[1]).concat(routes.flatMap(r => r.steps.concat(r.band || [])));
+    const floor = Math.min(...prices), ceil = Math.max(...prices);
+    const pad = Math.max((ceil - floor) * 0.1, last[1] * 0.003);
+    const lo = floor - pad, hi = ceil + pad;
+    const y = value => bottom - (value - lo) / (hi - lo) * (bottom - top);
+    const x = i => history.length <= 1 ? split : left + (split - left) * i / (history.length - 1);
+    const line = (x1, y1, x2, y2, ink, extra = '') =>
+      `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${ink}" ${extra}/>`;
+    const label = (x, y, text, anchor = 'start', color = 'var(--ink-2)', size = 11, weight = 450) =>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-weight="${weight}">${esc(text)}</text>`;
+    const point = (x, v, color, radius = 3) =>
+      `<circle cx="${x}" cy="${y(v)}" r="${radius}" fill="${color}" stroke="var(--surface)" stroke-width="1.5"/>`;
+    const priceLabel = v => current === 'BTC' ? Math.round(v).toLocaleString('en-US') : fmtQ(v);
+    let s = `<rect x="${split}" y="${top}" width="${right-split}" height="${bottom-top}" fill="var(--pre-wash)"/>`;
+    s += label(left, 19, '历史收盘', 'start', 'var(--price)', 12, 600);
+    s += label(right, 19, '情景推演 →', 'end', 'var(--ink-2)', 12, 600);
+    niceTicks(lo, hi, 5).forEach(v => {
+      const tick = v >= 10000 ? +(v / 1000).toFixed(2) + 'k' : +v.toFixed(2);
+      s += line(left, y(v), right, y(v), 'var(--grid)') + label(left-6, y(v)+4, tick, 'end');
+    });
+    const past = history.map((p, i) => `${x(i)},${y(p[1])}`).join(' ');
+    s += `<polyline points="${past}" fill="none" stroke="var(--price)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += line(split, top, split, bottom, 'var(--ink-2)', 'stroke-dasharray="3 4" opacity=".65"');
+    const confirm = projection.confirm;
+    if (confirm && confirm > lo && confirm < hi && routeKey !== 'range') {
+      const cy = y(confirm);
+      s += line(split, cy, right, cy, 'var(--ink-2)', 'stroke-dasharray="2 4" opacity=".7"');
+      s += label(split+4, cy > top+15 ? cy-5 : cy+13, '确认 ' + priceLabel(confirm), 'start', 'var(--ink-2)', small ? 10 : 11);
+    }
+    s += label(left, bottom+19, history[0][0].slice(5));
+    s += label(split, bottom+19, last[0].slice(5), 'middle', 'var(--ink)', 12, 600);
+    s += label(right, bottom+19, '先后顺序', 'end');
+    const colors = { up: 'var(--rise)', range: 'var(--side)', down: 'var(--fall)' };
+    const ends = [];
+    shown.forEach(r => {
+      const color = colors[r.key], end = r.steps[r.steps.length-1];
+      const times = r.band ? [.19, .47, .74, 1] : r.steps.length === 1 ? [1] : [.37, .6, 1];
+      const nodes = r.steps.map((v, i) => [split + (right-split) * times[i], v]);
+      const pts = [[split, last[1]], ...nodes].map(([u, v]) => `${u},${y(v)}`).join(' ');
+      if (r.band && routeKey === 'range') {
+        s += `<rect x="${split}" y="${y(r.band[1])}" width="${right-split}" height="${y(r.band[0])-y(r.band[1])}" fill="${color}" opacity=".09"/>`;
+        r.band.forEach(v => { s += line(split, y(v), right, y(v), color, 'opacity=".5"'); });
+      }
+      const dash = r.band ? '3 5' : r.key === 'up' ? '8 5' : '6 4';
+      s += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.3" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (!r.band && nodes.length > 1) {
+        const [u, v] = nodes[0];
+        s += point(u, v, color, 3.5);
+        if (routeKey !== 'all' || !small) {
+          s += label(u, y(v) + (r.key === 'up' ? -9 : 17), priceLabel(v), 'middle', color, small ? 10 : 12, 600);
+        }
+      }
+      s += point(right, end, color, 4);
+      ends.push({ y: y(end), color, text: r.band ? '整理' : priceLabel(end) });
+    });
+    // Keep nearby endpoint labels distinct, including when price is close to a wave boundary.
+    ends.sort((a,b) => a.y - b.y);
+    ends.forEach((p, i) => { p.ly = Math.max(p.y, i ? ends[i-1].ly + 18 : top); });
+    for (let i = ends.length - 1; i >= 0; --i) {
+      const p = ends[i];
+      p.ly = Math.min(p.ly, i === ends.length-1 ? bottom : ends[i+1].ly - 18);
+      if (p.ly !== p.y) s += line(right+2, p.y, right+7, p.ly, p.color);
+      s += label(right+8, p.ly+4, p.text, 'start', p.color, small ? 11 : 13, 650);
+    }
+    s += point(split, last[1], 'var(--price)', 5);
+    chart.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    chart.setAttribute('aria-label', `${current} 最近 ${history.length} 根日线收盘及${shown.map(r => r.title).join('、')}推演`);
+    chart.innerHTML = s;
+  }
+  // End projection chart.
+
   function renderAnalysis() {
     const { last, analysis } = RAW[current].final;
     const { review } = ASSETS[current];
@@ -892,10 +1052,11 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
 
   function setAsset(name) {
     current = name;
+    routeKey = 'all';
     try { localStorage.setItem('wave-asset', name); } catch (e) {}
     document.querySelectorAll('[data-asset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.asset === name)));
     if (view) view = clampView(view.t0, view.t1);
-    renderText(); draw(); drawTiming();
+    renderText(); renderProjection(); draw(); drawTiming();
   }
   document.querySelectorAll('[data-asset]').forEach(b => b.addEventListener('click', () => setAsset(b.dataset.asset)));
   function syncControls() {
@@ -1025,7 +1186,7 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
   nav.addEventListener('pointerup', navEnd);
   nav.addEventListener('pointercancel', navEnd);
 
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { draw(); drawTiming(); }, 120); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderProjection(); draw(); drawTiming(); }, 120); });
   zoomHint();
   setAsset(current);
 })();

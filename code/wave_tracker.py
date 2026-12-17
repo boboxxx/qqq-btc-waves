@@ -36,6 +36,7 @@ import pandas as pd
 import requests
 
 from waves.analysis import analyse
+from waves.projection import project
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "code" / "waves" / "wave_count.json"
@@ -623,6 +624,7 @@ def run_once(out_dir: Path, send: bool, send_all: bool = False) -> list[dict]:
         all_events += ev
         report = {key: final[key] for key in ("summary", "last", "leg", "state")}
         report["analysis"] = analyse(settled, final, cfg)
+        report["projection"] = project(settled, final, cfg)
         assets[name] = {"series": s, "live": live, "final": report,
                         "info": info, "cfg": cfg, "events": []}
     if all_events:

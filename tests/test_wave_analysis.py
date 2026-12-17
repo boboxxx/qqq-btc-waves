@@ -12,6 +12,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 import wave_tracker as tracker
 from waves.analysis import analyse
+from waves.projection import project
 
 CONFIG = json.loads(tracker.CONFIG.read_text(encoding="utf-8"))
 QQQ = {
@@ -99,8 +100,12 @@ class TestAnalysis(unittest.TestCase):
             self.assertEqual(raw["BTC"]["status"]["state"], "running")
             for asset, points in (("QQQ", QQQ), ("BTC", BTC)):
                 series = closes(points)
-                expected = analyse(series, tracker.evaluate(series, CONFIG[asset]), CONFIG[asset])
-                self.assertEqual(raw[asset]["final"]["analysis"], expected)
+                state = tracker.evaluate(series, CONFIG[asset])
+                self.assertEqual(raw[asset]["final"]["analysis"], analyse(series, state, CONFIG[asset]))
+                self.assertEqual(raw[asset]["final"]["projection"], project(series, state, CONFIG[asset]))
                 self.assertTrue(raw[asset]["timing"]["eps"])
-            self.assertNotIn('"analysis"', (out / "wave_state.json").read_text(encoding="utf-8"))
+            recorded = (out / "wave_state.json").read_text(encoding="utf-8")
+            self.assertNotIn('"analysis"', recorded)
+            self.assertNotIn('"projection"', recorded)
             self.assertIn('id="reading-sections"', html)
+            self.assertIn('id="forecast-chart"', html)
