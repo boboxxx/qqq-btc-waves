@@ -208,8 +208,8 @@
   ],
   "flags": [],
   "last": [
-   "2026-12-19",
-   47046.84
+   "2026-12-20",
+   46406.33
   ],
   "top": [
    "2025-10-06",
@@ -228,7 +228,7 @@
    "date": "2026-12-05",
    "price": 43018.34,
    "move": -0.5033,
-   "elapsed": 89,
+   "elapsed": 90,
    "elapsed_to_ext": 75,
    "unit": "天"
   },
@@ -272,70 +272,70 @@
     "C=A"
    ]
   ],
-  "from_top": -0.6229,
+  "from_top": -0.628,
   "levels": [
    {
     "price": 124752.53,
     "label": "5 浪顶",
     "kind": "static",
     "side": "below",
-    "dist": 1.6517
+    "dist": 1.6883
    },
    {
     "price": 86602.91,
     "label": "确认线：B 浪顶，即C 浪起点（2026-09-21）",
     "kind": "confirm",
     "side": "below",
-    "dist": 0.8408
+    "dist": 0.8662
    },
    {
     "price": 73083.5,
     "label": "前一个 4 浪区间上沿（3 浪顶）",
     "kind": "static",
     "side": "below",
-    "dist": 0.5534
+    "dist": 0.5749
    },
    {
     "price": 58558.86,
     "label": "A 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.2447
+    "dist": 0.2619
    },
    {
     "price": 58204.89,
     "label": "C = 0.618 × A（按幅度）",
     "kind": "target",
     "side": "below",
-    "dist": 0.2372
+    "dist": 0.2542
    },
    {
     "price": 57412.01,
     "label": "整段涨幅 61.8% 回撤",
     "kind": "static",
     "side": "below",
-    "dist": 0.2203
+    "dist": 0.2372
    },
    {
     "price": 53948.75,
     "label": "前一个 4 浪低点",
     "kind": "static",
     "side": "below",
-    "dist": 0.1467
+    "dist": 0.1625
    },
    {
     "price": 45695.0,
     "label": "C=0.618A（按点数）",
     "kind": "static",
     "side": "above",
-    "dist": -0.0287
+    "dist": -0.0153
    },
    {
     "price": 40651.42,
     "label": "C = A（按幅度）",
     "kind": "target",
     "side": "above",
-    "dist": -0.1359
+    "dist": -0.124
    }
   ],
   "config_sig": "[[\"2025-10-06\", \"5\"], [\"2026-06-30\", \"A\"], [\"2026-09-21\", \"B\"]]|2"
